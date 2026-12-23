@@ -1,63 +1,49 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";  
-import { useAuth } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/Components/ProtectedRoute";
+import UserAvatar from "@/Components/UserAvatar";
+import { useAuth } from "@/contexts/AuthContext";
+import Link from "next/link";
+import { usePathname } from "next/navigation"; 
 
 export default function DashboardLayout({ children }) {
   const { user } = useAuth();
   const pathname = usePathname();
 
-  const items = [{ href: "/dashboard", label: "Overview", icon: "📊" }];
+  const baseItems = [
+    { href: "/dashboard", label: "Overview", icon: "📊", roles: ["student", "instructor", "admin"] },
+  ];
 
-  if (user?.role === "student") {
-    items.push({
-      href: "/dashboard/enrollments",
-      label: "My Enrollments",
-      icon: "🎓",
-    });
-  }
-  if (user?.role === "instructor") {
-    items.push({
-      href: "/dashboard/instructor",
-      label: "My Courses",
-      icon: "📚",
-    });
-  }
-  if (user?.role === "admin") {
-    items.push({ href: "/dashboard/admin/users", label: "Users", icon: "👥" });
-    items.push({
-      href: "/dashboard/admin/payments",
-      label: "Payments",
-      icon: "💳",
-    });
-  }
+  const roleItems = [
+    { href: "/dashboard/enrollments", label: "My Enrollments", icon: "🎓", roles: ["student"] },
+    { href: "/dashboard/instructor", label: "My Courses", icon: "📚", roles: ["instructor"] },
+    { href: "/dashboard/admin/users", label: "Users", icon: "👥", roles: ["admin"] },
+    { href: "/dashboard/admin/payments", label: "Payments", icon: "💳", roles: ["admin"] },
+  ];
+
+  const items = [...baseItems, ...roleItems].filter((item) =>
+    item.roles.includes(user?.role)
+  );
 
   const isActive = (href) =>
-    href === "/dashboard"
-      ? pathname === "/dashboard"
-      : pathname.startsWith(href);
+    href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={["student", "instructor", "admin"]}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Sidebar */}
           <aside className="lg:col-span-1">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sticky top-24">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 lg:sticky lg:top-24">
               <div className="flex items-center gap-3 pb-4 mb-3 border-b border-slate-200">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold flex items-center justify-center">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </div>
+                <UserAvatar user={user} size="md" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-900 truncate">
                     {user?.name}
                   </p>
-                  <p className="text-xs text-slate-500 capitalize">
-                    {user?.role}
-                  </p>
+                  <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
                 </div>
               </div>
+
               <nav className="space-y-1">
                 {items.map((item) => (
                   <Link
@@ -77,7 +63,7 @@ export default function DashboardLayout({ children }) {
             </div>
           </aside>
 
-          {/* Main */}
+          {/* Main content */}
           <div className="lg:col-span-3">{children}</div>
         </div>
       </div>

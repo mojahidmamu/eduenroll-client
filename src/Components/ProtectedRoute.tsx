@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation"; 
+import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function ProtectedRoute({ children, allowedRoles }) {
@@ -10,11 +10,12 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   useEffect(() => {
     if (loading) return;
+
     if (!user) {
-      // Redirect back to intended page after login
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
       return;
     }
+
     if (allowedRoles && !allowedRoles.includes(user.role)) {
       router.replace("/dashboard");
     }

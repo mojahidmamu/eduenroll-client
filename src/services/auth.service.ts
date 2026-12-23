@@ -1,4 +1,5 @@
 import { auth } from "@/lib/firebase";
+
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -6,18 +7,17 @@ import {
   signInWithPopup,
   updateProfile,
   signOut,
+  type User as FirebaseUser,
 } from "firebase/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function syncWithBackend() {
-  const currentUser = auth.currentUser;
-
-  if (!currentUser) {
-    throw new Error("No authenticated Firebase user.");
+async function syncWithBackend(firebaseUser: FirebaseUser) {
+  if (!API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
   }
 
-  const idToken = await currentUser.getIdToken(true);
+  const idToken = await firebaseUser.getIdToken(true);
 
   const response = await fetch(`${API_URL}/api/auth/me`, {
     method: "GET",
@@ -35,38 +35,46 @@ async function syncWithBackend() {
   return result.data.user;
 }
 
-// export async function registerUser(
-//   name: string,
-//   email: string,
-//   password: string,
-// ) {
-//   const credential = await createUserWithEmailAndPassword(
-//     auth,
-//     email,
-//     password,
-//   );
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string,
+) {
+  const credential = await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password,
+  );
 
-//   await updateProfile(credential.user, {
-//     displayName: name,
-//   });
+  await updateProfile(credential.user, {
+    displayName: name,
+  });
 
-//   const user = await syncWithBackend();
-
-//   return user;
-// }
+  return await syncWithBackend(credential.user);
+}
 
 export async function loginUser(email: string, password: string) {
-  await signInWithEmailAndPassword(auth, email, password);
+  const credential = await signInWithEmailAndPassword(auth, email, password);
 
-  return await syncWithBackend();
+  return await syncWithBackend(credential.user);
 }
 
 export async function loginWithGoogle() {
   const provider = new GoogleAuthProvider();
 
-  await signInWithPopup(auth, provider);
+  provider.setCustomParameters({
+    prompt: "select_account",
+  });
 
-  return await syncWithBackend();
+  const credential = await signInWithPopup(auth, provider);
+
+  console.log("Google Firebase login successful:", {
+    uid: credential.user.uid,
+    email: credential.user.email,
+    provider: credential.providerId,
+  });
+
+  return await syncWithBackend(credential.user);
 }
 
 export async function logoutUser() {

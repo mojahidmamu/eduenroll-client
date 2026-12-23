@@ -5,22 +5,24 @@ export default function UserAvatar({ user, size = "md" }) {
   const [imgError, setImgError] = useState(false);
 
   const sizeMap = {
-    sm: "w-7 h-7 text-xs",
-    md: "w-9 h-9 text-sm",
-    lg: "w-11 h-11 text-base",
+    sm: "w-8 h-8 text-xs",
+    md: "w-10 h-10 text-sm",
+    lg: "w-12 h-12 text-base",
   };
   const cls = sizeMap[size] || sizeMap.md;
 
-  const hasImage = user?.avatar && !imgError;
+  // DB field is photoURL — fall back to avatar for compatibility
+  const imageUrl = user?.photoURL || user?.avatar || "";
+  const hasImage = imageUrl && !imgError;
 
   if (hasImage) {
     return (
       <img
-        src={user.avatar}
-        alt={user.name || "User"}
+        src={imageUrl}
+        alt={user?.name || "User"}
         onError={() => setImgError(true)}
-        className={`${cls} rounded-full object-cover ring-2 ring-white shadow-sm flex-shrink-0`}
         referrerPolicy="no-referrer"
+        className={`${cls} rounded-full object-cover ring-2 ring-white shadow-sm flex-shrink-0`}
       />
     );
   }
