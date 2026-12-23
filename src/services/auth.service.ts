@@ -4,9 +4,9 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
-  updateProfile, signOut    
+  updateProfile,
+  signOut,
 } from "firebase/auth";
- 
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -17,7 +17,7 @@ async function syncWithBackend() {
     throw new Error("No authenticated Firebase user.");
   }
 
-  const idToken = await currentUser.getIdToken();
+  const idToken = await currentUser.getIdToken(true);
 
   const response = await fetch(`${API_URL}/api/auth/me`, {
     method: "GET",
@@ -35,25 +35,25 @@ async function syncWithBackend() {
   return result.data.user;
 }
 
-export async function registerUser(
-  name: string,
-  email: string,
-  password: string,
-) {
-  const credential = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password,
-  );
+// export async function registerUser(
+//   name: string,
+//   email: string,
+//   password: string,
+// ) {
+//   const credential = await createUserWithEmailAndPassword(
+//     auth,
+//     email,
+//     password,
+//   );
 
-  await updateProfile(credential.user, {
-    displayName: name,
-  });
+//   await updateProfile(credential.user, {
+//     displayName: name,
+//   });
 
-  const user = await syncWithBackend();
+//   const user = await syncWithBackend();
 
-  return user;
-}
+//   return user;
+// }
 
 export async function loginUser(email: string, password: string) {
   await signInWithEmailAndPassword(auth, email, password);
@@ -68,7 +68,6 @@ export async function loginWithGoogle() {
 
   return await syncWithBackend();
 }
-
 
 export async function logoutUser() {
   await signOut(auth);

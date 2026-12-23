@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation"; 
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import UserAvatar from "./UserAvatar";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -97,7 +98,6 @@ export default function Navbar() {
               </>
             ) : (
               <>
-               
                 <Link
                   href="/login"
                   className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg hover:opacity-90 transition-opacity shadow-sm"
@@ -162,9 +162,7 @@ export default function Navbar() {
               {user ? (
                 <>
                   <div className="flex items-center gap-3 px-3 py-2">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold flex items-center justify-center">
-                      {user.name?.charAt(0).toUpperCase() || "U"}
-                    </div>
+                    <UserAvatar user={user} size="sm" />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-slate-900 truncate">
                         {user.name}
@@ -183,7 +181,6 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  
                   <Link
                     href="/login"
                     className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600"

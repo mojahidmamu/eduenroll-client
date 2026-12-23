@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import GoogleLoginButton from "@/Components/GoogleLoginButton";
 import { useAuth } from "@/contexts/AuthContext";
+import { loginUser } from "@/services/auth.service";
 
 function LoginForm() {
   const { login } = useAuth();
@@ -17,20 +18,29 @@ function LoginForm() {
   const [errorKey, setErrorKey] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      await login(form.email, form.password);
-      router.push(redirect);
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
-      setErrorKey((k) => k + 1); // force re-trigger of the shake animation
-    } finally {
-      setLoading(false);
-    }
-  };
+   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  setError("");
+  setLoading(true);
+
+  try {
+    await loginUser(form.email, form.password);
+
+    router.push("/dashboard");
+    router.refresh();
+  } catch (err) {
+    console.error("Login error:", err);
+
+    setError(
+      err instanceof Error ? err.message : "Login failed. Please try again."
+    );
+
+    setErrorKey((k) => k + 1);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-[calc(100vh-4rem)] grid lg:grid-cols-2 bg-white">
