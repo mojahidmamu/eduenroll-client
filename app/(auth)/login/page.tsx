@@ -14,51 +14,42 @@ function LoginForm() {
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false); 
-const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
   const [errorKey, setErrorKey] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    setError("");
-    setLoading(true);
-
-    try {
-      await loginUser(form.email, form.password);
-
-      router.push("/dashboard");
-      router.refresh();
-    } catch (err) {
-      console.error("Login error:", err);
-
-      setError(
-        err instanceof Error ? err.message : "Login failed. Please try again.",
-      );
-
-      setErrorKey((k) => k + 1);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
+  try {
+    await login(form.email, form.password);
+    await new Promise((r) => setTimeout(r, 0));
+    router.push(redirect);
+  } catch (err) {
+    setError(err.response?.data?.message || "Login failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleGoogleLogin = async () => {
     setError("");
     setLoading(true);
 
-    try {
-      await loginWithGoogle();
-
-      router.push("/dashboard");
-      router.refresh();
-    } catch (error) {
-      console.error("Google login failed:", error);
-
-      setError(error instanceof Error ? error.message : "Google login failed.");
-    } finally {
-      setLoading(false);
-    }
+    callback: async (response) => {
+  try {
+    const user = await loginWithGoogle(response.credential);
+    // Give React a tick to commit the setUser state update
+    await new Promise((r) => setTimeout(r, 0));
+    router.push(redirect);
+  } catch (err) {
+    onError?.(err.response?.data?.message || "Google login failed");
+  } finally {
+    setLoading(false);
+  }
+}
   };
 
   return (

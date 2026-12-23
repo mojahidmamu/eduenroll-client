@@ -155,7 +155,7 @@ export default function Navbar() {
               {user ? (
                 <>
                   <div className="flex items-center gap-3 px-3 py-2">
-                    <UserAvatar user={user} size="md" />
+                    <UserAvatar user={user} size="lg" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-slate-900 truncate">
                         {user.name}

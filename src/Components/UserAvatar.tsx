@@ -11,7 +11,7 @@ export default function UserAvatar({ user, size = "md" }) {
   };
   const cls = sizeMap[size] || sizeMap.md;
 
-  // DB field is photoURL — fall back to avatar for compatibility
+  // DB uses photoURL; also check avatar for compatibility
   const imageUrl = user?.photoURL || user?.avatar || "";
   const hasImage = imageUrl && !imgError;
 
