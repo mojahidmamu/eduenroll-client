@@ -183,14 +183,9 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
+                  
                   <Link
                     href="/login"
-                    className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/register"
                     className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-center text-white bg-gradient-to-r from-indigo-600 to-purple-600"
                   >
                     Get Started

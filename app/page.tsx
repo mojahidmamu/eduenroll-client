@@ -25,7 +25,7 @@ export default function HomePage() {
             Browse Courses
           </Link>
           <Link
-            href="/register"
+            href="/login"
             className="px-6 py-3 rounded-xl font-semibold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 transition"
           >
             Get Started Free
